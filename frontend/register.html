@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Create an account</h1>
+  <form class="card" id="form">
+    <label>Full name <input name="name" autocomplete="name" required></label>
+    <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Password (8 characters or more) <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>I am a <select name="role"><option value="PASSENGER">Passenger</option><option value="DRIVER">Driver</option></select></label>
+    <button>Register</button>
+    <p id="message" role="status"></p>
+  </form>
+  <script src="common.js"></script>
+  <script>
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        await api('POST', '/auth/register', Object.fromEntries(new FormData(form)));
+        location.href = 'login.html?new=1';
+      });
+    };
+  </script>
+</main>
+</body>
+</html>

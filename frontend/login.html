@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Log in</h1>
+  <form class="card" id="form">
+    <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+    <p id="message" role="status"></p>
+  </form>
+  <script src="common.js"></script>
+  <script>
+    if (location.search === '?new=1') say('Account created. You can log in now.');
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        const r = await api('POST', '/auth/login', Object.fromEntries(new FormData(form)));
+        localStorage.setItem('token', r.accessToken);
+        localStorage.setItem('role', r.role);
+        location.href = 'index.html';
+      });
+    };
+  </script>
+</main>
+</body>
+</html>
