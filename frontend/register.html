@@ -3,31 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create an account - GoRide</title>
+  <title>Register - GoRide</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="auth">
 <main>
-  <h1>Create an account</h1>
-  <form class="card" id="form">
-    <label>Full name <input name="name" autocomplete="name" required></label>
-    <label>Email <input name="email" type="email" autocomplete="email" required></label>
-    <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
-    <label>Password (8 characters or more) <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
-    <label>I am a <select name="role"><option value="PASSENGER">Passenger</option><option value="DRIVER">Driver</option></select></label>
-    <button>Register</button>
-    <p id="message" role="status"></p>
-  </form>
-  <script src="common.js"></script>
-  <script>
-    form.onsubmit = e => {
-      e.preventDefault();
-      run(async () => {
-        await api('POST', '/auth/register', Object.fromEntries(new FormData(form)));
-        location.href = 'login.html?new=1';
-      });
-    };
-  </script>
+  <img class="hero" src="img/hero.png" alt="GoRide, your ride in Hebron">
+  <div class="panel">
+    <div class="tabs"><a href="login.html">Log in</a><a href="register.html" class="on">Register</a></div>
+    <h1>Create an account</h1>
+    <form id="form">
+      <label>Full name <input name="name" autocomplete="name" required></label>
+      <label>Email address <input name="email" type="email" autocomplete="email" required></label>
+      <label>Phone number <input name="phone" type="tel" autocomplete="tel" required></label>
+      <label>Password (8 characters or more) <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>I am a <select name="role"><option value="PASSENGER">Passenger</option><option value="DRIVER">Driver</option></select></label>
+      <p id="message" role="status"></p>
+      <button>Create account</button>
+    </form>
+  </div>
 </main>
+<script src="common.js"></script>
+<script>
+  if (location.search === '?driver') form.role.value = 'DRIVER';
+  form.onsubmit = e => {
+    e.preventDefault();
+    run(async () => {
+      await api('POST', '/auth/register', Object.fromEntries(new FormData(form)));
+      location.href = 'login.html?new';
+    });
+  };
+</script>
 </body>
 </html>

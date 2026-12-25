@@ -6,28 +6,35 @@
   <title>Log in - GoRide</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="auth">
 <main>
-  <h1>Log in</h1>
-  <form class="card" id="form">
-    <label>Email <input name="email" type="email" autocomplete="email" required></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-    <button>Log in</button>
-    <p id="message" role="status"></p>
-  </form>
-  <script src="common.js"></script>
-  <script>
-    if (location.search === '?new=1') say('Account created. You can log in now.');
-    form.onsubmit = e => {
-      e.preventDefault();
-      run(async () => {
-        const r = await api('POST', '/auth/login', Object.fromEntries(new FormData(form)));
-        localStorage.setItem('token', r.accessToken);
-        localStorage.setItem('role', r.role);
-        location.href = 'index.html';
-      });
-    };
-  </script>
+  <img class="hero" src="img/hero.png" alt="GoRide, your ride in Hebron">
+  <div class="panel">
+    <div class="tabs"><a href="login.html" class="on">Log in</a><a href="register.html">Register</a></div>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to your GoRide account.</p>
+    <form id="form">
+      <label>Email address <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="message" role="status"></p>
+      <button>Log in</button>
+    </form>
+    <p class="links"><a href="register.html?driver">Register as driver</a></p>
+    <p class="links"><a href="index.html">See vehicles and prices</a></p>
+  </div>
 </main>
+<script src="common.js"></script>
+<script>
+  if (location.search === '?new') say('Account created. You can log in now.');
+  form.onsubmit = e => {
+    e.preventDefault();
+    run(async () => {
+      const r = await api('POST', '/auth/login', Object.fromEntries(new FormData(form)));
+      localStorage.setItem('token', r.accessToken);
+      localStorage.setItem('role', r.role);
+      location.href = 'index.html';
+    });
+  };
+</script>
 </body>
 </html>
