@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Available rides - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Available rides</h1>
+  <div id="list"></div>
+  <p id="message" role="status"></p>
+</main>
+<script src="common.js"></script>
+<script>
+  run(async () => {
+    const types = await api('GET', '/vehicle-types');
+    list.innerHTML = types.map(t => `<div class="card vehicle">
+      <img src="img/${t.type.toLowerCase()}.png" alt="">
+      <div><h2>${words(t.type)}</h2><p class="muted">${t.seats} seats</p></div>
+      <strong>from ${t.baseFare} ILS</strong></div>`).join('');
+  });
+</script>
+</body>
+</html>
