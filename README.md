@@ -17,22 +17,31 @@ Design patterns: Strategy (pricing), Observer (notifications), Adapter (map and 
 
 ## Folder structure
 ```
-frontend/               Client pages and UI (Passenger, Driver, Admin)
+frontend/               HTML pages (Passenger, Driver, Admin)
 backend/
-  controllers/          HTTP request handling and validation
-  services/             Business logic (pricing, matching, trip status)
-  repositories/         Database access
-  adapters/             External Map and Payment service adapters
-  models/               Entity definitions
-  routes/               REST route definitions
-  middleware/           Authentication and role-based access control
-database/               Schema, migrations and seed data
-docs/                   SRS and design documents
+  routes/               REST endpoints, one file for each feature
+  services/             Business rules (pricing, matching, trip status)
+  adapters/             Map and payment services (local simulation)
+  middleware/           Login check and role-based access control
+database/               Schema, demo data and connection (SQLite)
+docs/                   SRS
 ```
 
+## Run
+Needs Node.js 22.13 or newer.
+```
+npm install
+npm start
+```
+Open http://localhost:3000.
+
+Demo accounts (password `GoRide123`): `passenger@goride.test`, `driver@goride.test`, `admin@goride.test`.
+
+The map and the card payment are simulated. No real card is used.
+
 ## Project management
-- Jira board: https://ppu-team-wedb1gb0.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog
+- Jira board: https://ppu-team-ok6vud5e.atlassian.net/jira/software/projects/GR/boards/3/backlog
 - UI design (Figma): https://www.figma.com/design/dKayU6lh0KW1tVUFsYezQx/%D8%AF%D8%B1%D8%A8?node-id=0-1&t=I2bWTXcQeoF3SmFt-1
 
 ## Status
-Phase 2 (SRS, architecture and planning). Implementation starts in Sprint 1.
+Phase 2 (SRS) is complete. Sprint 1 is implemented: database, login, roles, map adapter and vehicle options.

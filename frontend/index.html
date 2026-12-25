@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose your ride - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Choose your ride</h1>
+  <div id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    run(async () => {
+      const types = await api('GET', '/vehicle-types');
+      list.innerHTML = types.map(t => `<div class="card"><h2>${words(t.type)}</h2>
+        ${t.seats} seats, starts from ${money(t.baseFare)}</div>`).join('');
+    });
+  </script>
+</main>
+</body>
+</html>
