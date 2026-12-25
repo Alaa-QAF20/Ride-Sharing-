@@ -1,0 +1,61 @@
+/* GoRide look, taken from the Figma design (Phase 4). */
+:root {
+  --navy: #092135; --ink: #10283a; --muted: #506679; --green: #007962; --green-dark: #00604e;
+  --mint: #ebf7f1; --field: #f3f6f7; --line: #dfe6e9; --page: #e9eff0; --lime: #c6f98a; --red: #b33937;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--page); }
+a { color: var(--green); font-weight: 700; text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+nav { background: var(--navy); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+nav b { color: #fff; font-size: 1.3rem; margin-inline-end: 12px; }
+nav a, nav button { color: #d5e0e6; background: none; border: 0; padding: 4px 0; margin: 0; font: inherit; font-weight: 600; width: auto; min-height: 0; }
+nav a.here { color: var(--lime); box-shadow: 0 3px 0 var(--lime); }
+nav button:hover { background: none; text-decoration: underline; }
+nav :focus-visible { outline-color: var(--lime); }
+
+main { max-width: 760px; margin: 28px auto; padding: 0 16px; }
+h1 { font-size: 1.69rem; margin: 0 0 16px; }
+h2 { font-size: 1.09rem; margin: 0 0 6px; }
+h2::first-letter { text-transform: uppercase; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 12px; }
+.muted { color: var(--muted); margin: 0; }
+
+label { display: block; margin-bottom: 18px; font-size: .9rem; font-weight: 700; }
+input, select, textarea { width: 100%; min-height: 52px; padding: 12px 16px; margin-top: 7px; border: 1px solid var(--line);
+  border-radius: 13px; background: var(--field); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400; }
+button { min-height: 54px; padding: 0 24px; border: 0; border-radius: 14px; background: var(--green); color: #fff;
+  font: inherit; font-size: 1.02rem; font-weight: 700; cursor: pointer; margin: 4px 6px 4px 0; }
+button:hover { background: var(--green-dark); }
+button.red { background: #fff; color: var(--red); border: 1px solid var(--red); }
+button:disabled { opacity: .5; cursor: default; }
+#message { min-height: 1.4em; margin: 10px 0; font-weight: 600; color: var(--green); }
+#message.error { color: var(--red); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: .85rem; }
+
+/* Vehicle cards */
+.vehicle { display: flex; align-items: center; gap: 16px; padding: 18px; }
+.vehicle img { width: 77px; }
+.vehicle div { flex: 1; }
+.vehicle strong { font-size: 1.09rem; white-space: nowrap; }
+
+/* Log in and register */
+.auth nav { display: none; }
+.auth main { max-width: 390px; padding: 0; background: #fff; border-radius: 24px; overflow: hidden; }
+.auth .hero { display: block; width: 100%; background: var(--navy); }
+.auth .panel { position: relative; margin-top: -14px; padding: 12px 22px 28px; background: #fff; border-radius: 22px 22px 0 0; }
+.tabs { display: flex; margin-bottom: 26px; }
+.tabs a { flex: 1; text-align: center; padding: 14px; font-size: 1.09rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+.tabs a.on { color: var(--green); border-bottom: 3px solid var(--green); }
+.auth h1 { margin-bottom: 4px; }
+.auth form { margin-top: 26px; }
+.auth form button { width: 100%; }
+.links { text-align: center; margin: 16px 0 0; }
+@media (max-width: 420px) { .auth main { margin: 0; max-width: none; border-radius: 0; min-height: 100vh; } }
