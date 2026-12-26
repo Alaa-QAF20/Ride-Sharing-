@@ -38,20 +38,26 @@ docs/                   SRS and design documents
 Sprint 1 implementation is in progress.
 
 ## Backend API
-The backend currently provides passenger registration and login with MySQL persistence,
-bcrypt password hashing, JWT access tokens, and a local map-service adapter for route estimates.
+The backend currently provides passenger and driver registration, login with MySQL persistence,
+bcrypt password hashing, JWT access tokens with rotating refresh sessions, account lockout after
+repeated failed logins, and a local map-service adapter for route estimates.
 
 1. Create a MySQL database named `goride`.
-2. Run `database/migrations/001_create_auth_tables.sql` against it.
+2. Run `database/migrations/001_create_auth_tables.sql`, then
+   `database/migrations/002_auth_sessions_and_drivers.sql` against it, in order.
 3. Copy `backend/.env.example` to `backend/.env`, set the database connection values,
    and replace `JWT_SECRET` with a random value of at least 32 characters.
 4. From `backend`, run `npm install`, `npm test`, and `npm start`.
 
 Endpoints:
-- `POST /api/v1/auth/register` with `fullName`, `email`, `phone`, and `password`.
+- `POST /api/v1/auth/register` with `fullName` (or `name`), `email`, `phone`, and `password`.
+  `role` defaults to `PASSENGER`; `DRIVER` registration also requires `licenseNumber`.
 - `POST /api/v1/auth/login` with `email` and `password`.
+- `POST /api/v1/auth/refresh` with the current `refreshToken`; a successful refresh rotates it.
 - `GET /api/v1/places` to list the supported local places and coordinates.
 
-Authentication endpoints return a signed JWT and a user object that excludes the password hash.
+Registration and login return a signed JWT and a user object that excludes the password hash.
+Login also returns a refresh token valid for seven days; refreshing rotates that token. Five
+consecutive invalid passwords lock the account for 15 minutes.
 The map adapter estimates distance with a local straight-line approximation and a road factor;
 it does not call an external map provider.

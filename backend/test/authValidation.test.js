@@ -16,6 +16,8 @@ test('registration normalizes email and trims identity fields', () => {
       email: 'alaa@example.com',
       phone: '0591234567',
       password: 'secure-pass',
+      role: 'PASSENGER',
+      licenseNumber: '',
     },
   );
 });
@@ -33,6 +35,26 @@ test('registration rejects short passwords and incomplete fields', () => {
   assert.throws(
     () => validateRegistration({ email: 'alaa@example.com' }),
     (error) => error instanceof AppError && error.status === 400,
+  );
+  assert.throws(
+    () => validateRegistration({
+      name: 'Alaa',
+      email: 'alaa@example.com',
+      phone: '0591234567',
+      password: 'secure-pass',
+      role: 'ADMIN',
+    }),
+    (error) => error instanceof AppError && error.code === 'VALIDATION',
+  );
+  assert.throws(
+    () => validateRegistration({
+      name: 'Alaa',
+      email: 'alaa@example.com',
+      phone: '0591234567',
+      password: 'secure-pass',
+      role: 'DRIVER',
+    }),
+    (error) => error instanceof AppError && error.code === 'VALIDATION',
   );
 });
 

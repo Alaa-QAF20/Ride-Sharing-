@@ -16,6 +16,14 @@ function createAuthController(authService) {
         return next(error);
       }
     },
+    refresh: async (request, response, next) => {
+      try {
+        const result = await authService.refresh(request.body);
+        return response.status(200).json(result);
+      } catch (error) {
+        return next(error);
+      }
+    },
   };
 }
 

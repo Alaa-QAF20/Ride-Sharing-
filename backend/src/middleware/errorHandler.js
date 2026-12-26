@@ -4,7 +4,10 @@ function errorHandler(error, request, response, next) {
   }
 
   if (error.status) {
-    return response.status(error.status).json({ error: error.message });
+    return response.status(error.status).json({
+      error: error.message,
+      code: error.code,
+    });
   }
 
   console.error(error);
