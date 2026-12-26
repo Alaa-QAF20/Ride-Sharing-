@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Availability - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Availability</h1>
+  <div class="card">
+    <p id="state"></p>
+    <button id="toggle" hidden></button>
+  </div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    let me;
+    async function refresh() {
+      me = await api('GET', '/drivers/me');
+      const approved = me.approvalStatus === 'APPROVED';
+      state.innerHTML = approved
+        ? `You are <b>${words(me.availability)}</b>. Rating: ${me.avgRating ? me.avgRating.toFixed(1) + ' / 5' : 'no ratings yet'}`
+        : `Your account is <b>${words(me.approvalStatus)}</b>. Add your car and papers in <a href="documents.html">Documents</a>.`;
+      toggle.hidden = !approved;
+      toggle.textContent = me.availability === 'AVAILABLE' ? 'Stop receiving rides' : 'Start receiving rides';
+    }
+    toggle.onclick = () => run(async () => {
+      await api('PUT', '/drivers/me/availability', { availability: me.availability === 'AVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE' });
+      say(''); refresh();
+    });
+    run(refresh);
+  </script>
+</main>
+</body>
+</html>
