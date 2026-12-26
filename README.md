@@ -35,4 +35,20 @@ docs/                   SRS and design documents
 - UI design (Figma): https://www.figma.com/design/dKayU6lh0KW1tVUFsYezQx/%D8%AF%D8%B1%D8%A8?node-id=0-1&t=I2bWTXcQeoF3SmFt-1
 
 ## Status
-Phase 2 (SRS, architecture and planning). Implementation starts in Sprint 1.
+Sprint 1 implementation is in progress.
+
+## Backend API
+The backend currently provides passenger registration and login with MySQL persistence,
+bcrypt password hashing, and JWT access tokens.
+
+1. Create a MySQL database named `goride`.
+2. Run `database/migrations/001_create_auth_tables.sql` against it.
+3. Copy `backend/.env.example` to `backend/.env`, set the database connection values,
+   and replace `JWT_SECRET` with a random value of at least 32 characters.
+4. From `backend`, run `npm install`, `npm test`, and `npm start`.
+
+Endpoints:
+- `POST /api/v1/auth/register` with `fullName`, `email`, `phone`, and `password`.
+- `POST /api/v1/auth/login` with `email` and `password`.
+
+Both endpoints return a signed JWT and a user object that excludes the password hash.
