@@ -39,7 +39,7 @@ Sprint 1 implementation is in progress.
 
 ## Backend API
 The backend currently provides passenger registration and login with MySQL persistence,
-bcrypt password hashing, and JWT access tokens.
+bcrypt password hashing, JWT access tokens, and a local map-service adapter for route estimates.
 
 1. Create a MySQL database named `goride`.
 2. Run `database/migrations/001_create_auth_tables.sql` against it.
@@ -50,5 +50,8 @@ bcrypt password hashing, and JWT access tokens.
 Endpoints:
 - `POST /api/v1/auth/register` with `fullName`, `email`, `phone`, and `password`.
 - `POST /api/v1/auth/login` with `email` and `password`.
+- `GET /api/v1/places` to list the supported local places and coordinates.
 
-Both endpoints return a signed JWT and a user object that excludes the password hash.
+Authentication endpoints return a signed JWT and a user object that excludes the password hash.
+The map adapter estimates distance with a local straight-line approximation and a road factor;
+it does not call an external map provider.
