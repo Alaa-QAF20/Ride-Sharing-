@@ -32,7 +32,7 @@
       const r = await api('POST', '/auth/login', Object.fromEntries(new FormData(form)));
       localStorage.setItem('token', r.accessToken);
       localStorage.setItem('role', r.role);
-      location.href = 'index.html';
+      location.href = { PASSENGER: 'request.html', DRIVER: 'availability.html', ADMIN: 'admin-drivers.html' }[r.role];
     });
   };
 </script>
