@@ -1,9 +1,9 @@
 // Shared by all pages: menu, API calls and messages.
 const PAGES = {
-  VISITOR: [['index.html', 'Vehicles'], ['login.html', 'Log in'], ['register.html', 'Register']],
-  PASSENGER: [['index.html', 'Vehicles']],
-  DRIVER: [['index.html', 'Vehicles']],
-  ADMIN: [['index.html', 'Vehicles']]
+  VISITOR: [['index.html', 'Vehicles'], ['fare.html', 'Fare'], ['login.html', 'Log in'], ['register.html', 'Register']],
+  PASSENGER: [['request.html', 'Book a ride']],
+  DRIVER: [['availability.html', 'Availability'], ['documents.html', 'Documents']],
+  ADMIN: [['admin-drivers.html', 'Drivers']]
 };
 const role = localStorage.getItem('role') || 'VISITOR';
 const here = location.pathname.split('/').pop() || 'index.html';
@@ -46,3 +46,16 @@ function table(headers, rows, empty = 'Nothing to show yet.') {
 }
 const words = s => esc(s).replaceAll('_', ' ').toLowerCase();
 const money = n => n == null ? '-' : n.toFixed(2) + ' ILS';
+
+// Places come from the map adapter.
+let places = [];
+async function loadPlaces(...selects) {
+  places = await api('GET', '/places');
+  for (const s of selects) s.innerHTML = '<option value="">Choose...</option>' + places.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+}
+const placePoint = select => select.value === '' ? null : { lat: places[select.value].lat, lng: places[select.value].lng };
+const placeName = p => esc(places.find(x => x.lat === p.lat && x.lng === p.lng)?.name || `${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}`);
+async function loadVehicleTypes(select) {
+  const types = await api('GET', '/vehicle-types');
+  select.innerHTML = types.map(t => `<option value="${t.type}">${words(t.type)} (${t.seats} seats)</option>`).join('');
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car and documents - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Car and documents</h1>
+  <form class="card" id="carForm">
+    <h2>Your car</h2>
+    <label>Vehicle type <select id="type"></select></label>
+    <label>Model <input id="model" required></label>
+    <label>Plate number <input id="plate" required></label>
+    <button>Save car</button>
+  </form>
+  <form class="card" id="docForm">
+    <h2>Your papers</h2>
+    <label>Document <select id="docType"><option value="LICENSE">Driving license</option><option value="CAR_REGISTRATION">Car registration</option></select></label>
+    <label>Link to the file <input id="url" type="url" placeholder="https://" required></label>
+    <button>Send document</button>
+  </form>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    run(() => loadVehicleTypes(type));
+    carForm.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        await api('PUT', '/drivers/me/vehicle', { vehicleType: type.value, model: model.value, plateNumber: plate.value });
+        say('Car saved. It waits for approval.');
+      });
+    };
+    docForm.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        await api('POST', '/drivers/documents', { type: docType.value, fileUrl: url.value });
+        docForm.reset(); say('Document sent. It waits for approval.');
+      });
+    };
+  </script>
+</main>
+</body>
+</html>
