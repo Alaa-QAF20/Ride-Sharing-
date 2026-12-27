@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a ride - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Where to?</h1>
+  <form id="form">
+    <div class="card">
+      <label>Pickup <select id="pickup" required></select></label>
+      <label>Destination <select id="destination" required></select></label>
+    </div>
+    <div id="rides"></div>
+  </form>
+  <p id="message" role="status"></p>
+</main>
+<script src="common.js"></script>
+<script>
+  let types = [];
+  run(async () => { await loadPlaces(pickup, destination); types = await api('GET', '/vehicle-types'); });
+
+  // GR-15: when both places are chosen, show every vehicle type with its fare.
+  async function showRides() {
+    rides.innerHTML = ''; say('');
+    const from = placePoint(pickup), to = placePoint(destination);
+    if (!from || !to) return;
+    const prices = await Promise.all(types.map(t =>
+      api('POST', '/fares/estimate', { pickup: from, destination: to, vehicleType: t.type })));
+    rides.innerHTML = '<h2>Available rides</h2>' + types.map((t, i) => `<label class="card vehicle choice">
+      <input type="radio" name="type" value="${t.type}">
+      <img src="img/${t.type.toLowerCase()}.png" alt="">
+      <div><h2>${words(t.type)}</h2><p class="muted">${prices[i].etaMinutes ? prices[i].etaMinutes + ' min away' : 'No driver now'}, ${t.seats} seats</p></div>
+      <strong>${money(prices[i].estimatedFare)}</strong></label>`).join('');
+  }
+  pickup.onchange = destination.onchange = () => run(showRides);
+
+  // GR-16: the passenger chooses the vehicle type.
+  rides.onchange = () => say(`You chose ${words(form.type.value)}.`);
+</script>
+</body>
+</html>
