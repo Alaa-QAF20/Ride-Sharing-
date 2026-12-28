@@ -3,7 +3,7 @@ const PAGES = {
   VISITOR: [['index.html', 'Vehicles'], ['fare.html', 'Fare'], ['login.html', 'Log in'], ['register.html', 'Register']],
   PASSENGER: [['request.html', 'Book a ride']],
   DRIVER: [['availability.html', 'Availability'], ['documents.html', 'Documents']],
-  ADMIN: [['admin-drivers.html', 'Drivers']]
+  ADMIN: [['admin-drivers.html', 'Drivers'], ['admin-monitor.html', 'Trip monitor']]
 };
 const role = localStorage.getItem('role') || 'VISITOR';
 const here = location.pathname.split('/').pop() || 'index.html';
