@@ -12,7 +12,6 @@ router.post('/ride-requests', requireRole('PASSENGER'), (req, res) => {
   const price = estimate(pickup, destination, vehicleType);
   if (price.error) return fail(res, 400, 'VALIDATION', price.error);
 
-  // A passenger can have only one active ride at a time.
   const active = db.prepare(`
     SELECT 1 FROM ride_requests r LEFT JOIN trips t ON t.request_id = r.request_id
     WHERE r.user_id = ? AND (r.status IN ('REQUESTED','SEARCHING','DRIVER_OFFERED')
@@ -29,11 +28,18 @@ router.post('/ride-requests', requireRole('PASSENGER'), (req, res) => {
 });
 
 router.get('/ride-requests/:id', requireRole('PASSENGER'), (req, res) => {
-  const r = db.prepare(`
+  const request = db.prepare(`
     SELECT r.request_id, r.status, t.trip_id, u.name FROM ride_requests r
-    LEFT JOIN trips t ON t.request_id = r.request_id LEFT JOIN users u ON u.user_id = t.driver_id
+    LEFT JOIN trips t ON t.request_id = r.request_id
+    LEFT JOIN users u ON u.user_id = t.driver_id
     WHERE r.request_id = ? AND r.user_id = ?`).get(req.params.id, req.user.user_id);
-  if (!r) return fail(res, 404, 'NOT_FOUND', 'Request not found');
-  res.json({ requestId: r.request_id, status: r.status, tripId: r.trip_id, driver: r.name });
+  if (!request) return fail(res, 404, 'NOT_FOUND', 'Request not found');
+  res.json({
+    requestId: request.request_id,
+    status: request.status,
+    tripId: request.trip_id,
+    driver: request.name,
+  });
 });
+
 module.exports = router;

@@ -1,4 +1,4 @@
-// FR-07: offer the ride to the nearest suitable driver, then to the next one if he rejects.
+// FR-07: offer the ride to the nearest suitable driver, then to the next one if rejected.
 const crypto = require('crypto');
 const db = require('../../database/db');
 const { route } = require('../adapters/mapAdapter');
@@ -20,12 +20,19 @@ function nearestDriver(pickup, vehicleType, requestId = '') {
 function offerToNextDriver(requestId) {
   const setStatus = db.prepare('UPDATE ride_requests SET status = ? WHERE request_id = ?');
   setStatus.run('SEARCHING', requestId);
-  const r = db.prepare('SELECT * FROM ride_requests WHERE request_id = ?').get(requestId);
-  const driver = nearestDriver({ lat: r.pickup_lat, lng: r.pickup_lng }, r.vehicle_type, requestId);
+  const request = db.prepare('SELECT * FROM ride_requests WHERE request_id = ?').get(requestId);
+  const driver = nearestDriver(
+    { lat: request.pickup_lat, lng: request.pickup_lng },
+    request.vehicle_type,
+    requestId,
+  );
   const status = driver ? 'DRIVER_OFFERED' : 'UNMATCHED';
-  if (driver) db.prepare('INSERT INTO driver_offers (offer_id, request_id, driver_id) VALUES (?,?,?)')
-    .run(crypto.randomUUID(), requestId, driver.id);
+  if (driver) {
+    db.prepare('INSERT INTO driver_offers (offer_id, request_id, driver_id) VALUES (?,?,?)')
+      .run(crypto.randomUUID(), requestId, driver.id);
+  }
   setStatus.run(status, requestId);
   return status;
 }
+
 module.exports = { nearestDriver, offerToNextDriver };

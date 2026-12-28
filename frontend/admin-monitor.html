@@ -16,9 +16,9 @@
   <script>
     run(async () => {
       trips.innerHTML = table(['Date (UTC)', 'Passenger', 'Driver', 'Status', 'Fare', 'Payment'], (await api('GET', '/admin/trips'))
-        .map(t => [t.createdAt, esc(t.passenger), esc(t.driver), words(t.status), money(t.finalFare), words(t.paymentStatus)]));
+        .map(t => [esc(t.createdAt), esc(t.passenger), esc(t.driver), words(t.status), money(t.finalFare), words(t.paymentStatus)]));
       payments.innerHTML = table(['Date (UTC)', 'Method', 'Status', 'Amount'], (await api('GET', '/admin/payments'))
-        .map(p => [p.createdAt, words(p.method), words(p.status), money(p.amount)]));
+        .map(p => [esc(p.createdAt), words(p.method), words(p.status), money(p.amount)]));
     });
   </script>
 </main>
