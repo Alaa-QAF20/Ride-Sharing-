@@ -1,0 +1,16 @@
+# Hosting on Render (free plan).
+services:
+  - type: web
+    name: goride-ppu
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: deploy
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/vehicle-types
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true

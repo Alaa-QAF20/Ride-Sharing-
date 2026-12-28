@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trips and payments - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Trips and payments</h1>
+  <div class="card"><h2>Trips</h2><div id="trips"></div></div>
+  <div class="card"><h2>Payments</h2><div id="payments"></div></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    run(async () => {
+      trips.innerHTML = table(['Date (UTC)', 'Passenger', 'Driver', 'Status', 'Fare', 'Payment'], (await api('GET', '/admin/trips'))
+        .map(t => [t.createdAt, esc(t.passenger), esc(t.driver), words(t.status), money(t.finalFare), words(t.paymentStatus)]));
+      payments.innerHTML = table(['Date (UTC)', 'Method', 'Status', 'Amount'], (await api('GET', '/admin/payments'))
+        .map(p => [p.createdAt, words(p.method), words(p.status), money(p.amount)]));
+    });
+  </script>
+</main>
+</body>
+</html>
