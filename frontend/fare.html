@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a fare - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Check a fare</h1>
+  <form class="card" id="form">
+    <label>Pickup <select id="pickup" required></select></label>
+    <label>Destination <select id="destination" required></select></label>
+    <label>Vehicle type <select id="type"></select></label>
+    <button>Show fare</button>
+    <p id="message" role="status"></p>
+  </form>
+  <script src="common.js"></script>
+  <script>
+    run(async () => { await loadPlaces(pickup, destination); await loadVehicleTypes(type); });
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        const r = await api('POST', '/fares/estimate', {
+          pickup: placePoint(pickup), destination: placePoint(destination), vehicleType: type.value });
+        say(`Expected fare: ${money(r.estimatedFare)}`);
+      });
+    };
+  </script>
+</main>
+</body>
+</html>
