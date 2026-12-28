@@ -1,9 +1,11 @@
 // Shared by all pages: menu, API calls and messages.
 const PAGES = {
   VISITOR: [['index.html', 'Vehicles'], ['fare.html', 'Fare'], ['login.html', 'Log in'], ['register.html', 'Register']],
-  PASSENGER: [['request.html', 'Book a ride']],
-  DRIVER: [['availability.html', 'Availability'], ['documents.html', 'Documents']],
-  ADMIN: [['admin-drivers.html', 'Drivers']]
+  PASSENGER: [['request.html', 'Book a ride'], ['history.html', 'My trips'], ['complaint.html', 'Complaint']],
+  DRIVER: [['availability.html', 'Availability'], ['offers.html', 'Offers'], ['driver-trip.html', 'Current trip'],
+    ['earnings.html', 'Earnings'], ['documents.html', 'Documents'], ['complaint.html', 'Complaint']],
+  ADMIN: [['admin-drivers.html', 'Drivers'], ['admin-monitor.html', 'Trips and payments'],
+    ['admin-complaints.html', 'Complaints'], ['admin-reports.html', 'Reports']]
 };
 const role = localStorage.getItem('role') || 'VISITOR';
 const here = location.pathname.split('/').pop() || 'index.html';

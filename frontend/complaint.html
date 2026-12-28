@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send a complaint - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Send a complaint</h1>
+  <form class="card" id="form">
+    <label>Trip <select id="trip" required></select></label>
+    <label>What happened? <textarea id="description" rows="4" required></textarea></label>
+    <button>Send complaint</button>
+    <p id="message" role="status"></p>
+  </form>
+  <script src="common.js"></script>
+  <script>
+    run(async () => {
+      const trips = await api('GET', '/trips');
+      trip.innerHTML = trips.map(t => `<option value="${t.tripId}">${t.createdAt} UTC (${words(t.status)})</option>`).join('');
+      if (!trips.length) say('You have no trips yet.');
+    });
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        await api('POST', '/complaints', { tripId: trip.value, description: description.value });
+        form.reset(); say('Your complaint was sent.');
+      });
+    };
+  </script>
+</main>
+</body>
+</html>

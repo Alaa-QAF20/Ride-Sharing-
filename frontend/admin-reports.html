@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Reports</h1>
+  <form class="card" id="form">
+    <label>Report <select id="type"><option value="trips">Trips</option><option value="payments">Payments</option><option value="complaints">Complaints</option></select></label>
+    <label>From <input id="from" type="date"></label>
+    <label>To <input id="to" type="date"></label>
+    <button>Show report</button>
+  </form>
+  <div class="card" id="result" hidden></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        const q = new URLSearchParams({ type: type.value });
+        if (from.value) q.set('from', from.value);
+        if (to.value) q.set('to', to.value);
+        const r = await api('GET', '/admin/reports?' + q);
+        result.hidden = false;
+        result.innerHTML = table(['Status', 'Count', 'Total'], r.rows.map(x => [words(x.status), x.count, money(x.total)]));
+      });
+    };
+  </script>
+</main>
+</body>
+</html>

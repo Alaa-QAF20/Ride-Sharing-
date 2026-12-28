@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complaints - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Complaints</h1>
+  <div id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    async function refresh() {
+      const rows = await api('GET', '/admin/complaints');
+      list.innerHTML = rows.map(c => `<div class="card">
+        <h2>${esc(c.submittedBy)} (${words(c.status)})</h2><p>${esc(c.description)}</p>
+        ${c.status === 'RESOLVED' ? `<p>Resolution: ${esc(c.resolutionNote)}</p>`
+          : `<label>Resolution note <input id="n-${c.complaintId}"></label>
+             <button onclick="resolve('${c.complaintId}')">Resolve</button>`}</div>`).join('') || 'No complaints.';
+    }
+    const resolve = id => run(async () => {
+      await api('PUT', `/admin/complaints/${id}`, { status: 'RESOLVED', resolutionNote: document.getElementById('n-' + id).value });
+      say(''); refresh();
+    });
+    run(refresh);
+  </script>
+</main>
+</body>
+</html>
