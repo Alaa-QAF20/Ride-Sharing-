@@ -15,7 +15,13 @@
       <label>Destination <select id="destination" required></select></label>
     </div>
     <div id="rides"></div>
+    <button id="sendButton" hidden>Request ride</button>
   </form>
+  <div class="card" id="waiting" hidden>
+    <h2>Looking for a driver...</h2>
+    <p class="muted">We are asking the nearest driver to take your ride.</p>
+    <button id="cancelButton" class="red">Cancel request</button>
+  </div>
   <p id="message" role="status"></p>
 </main>
 <script src="common.js"></script>
@@ -25,7 +31,7 @@
 
   // GR-15: when both places are chosen, show every vehicle type with its fare.
   async function showRides() {
-    rides.innerHTML = ''; say('');
+    rides.innerHTML = ''; sendButton.hidden = true; say('');
     const from = placePoint(pickup), to = placePoint(destination);
     if (!from || !to) return;
     const prices = await Promise.all(types.map(t =>
@@ -39,7 +45,50 @@
   pickup.onchange = destination.onchange = () => run(showRides);
 
   // GR-16: the passenger chooses the vehicle type.
-  rides.onchange = () => say(`You chose ${words(form.type.value)}.`);
+  rides.onchange = () => {
+    sendButton.hidden = false;
+    sendButton.textContent = `Request ${words(form.type.value)} ride`;
+  };
+
+  let requestId = localStorage.getItem('requestId');
+  form.onsubmit = e => {
+    e.preventDefault();
+    run(async () => {
+      const r = await api('POST', '/ride-requests', {
+        pickup: placePoint(pickup), destination: placePoint(destination), vehicleType: form.type.value });
+      requestId = r.requestId;
+      localStorage.setItem('requestId', requestId);
+      checkRequest();
+    });
+  };
+
+  cancelButton.onclick = () => run(async () => {
+    await api('POST', `/ride-requests/${requestId}/cancel`);
+    endWaiting('Your request was cancelled.');
+  });
+
+  function endWaiting(text) {
+    localStorage.removeItem('requestId');
+    requestId = null;
+    waiting.hidden = true;
+    form.hidden = false;
+    say(text);
+  }
+
+  // Ask every 3 seconds until a driver accepts the ride.
+  async function checkRequest() {
+    if (!requestId) return;
+    try {
+      const r = await api('GET', `/ride-requests/${requestId}`);
+      if (r.status === 'UNMATCHED') return endWaiting('No driver is available now. Please try again later.');
+      if (r.status === 'CANCELLED') return endWaiting('Your request was cancelled.');
+      if (r.status === 'MATCHED') return location.href = `tracking.html?trip=${r.tripId}`;
+      form.hidden = true;
+      waiting.hidden = false;
+      setTimeout(checkRequest, 3000);
+    } catch (e) { endWaiting(e.message); }
+  }
+  checkRequest();
 </script>
 </body>
 </html>
