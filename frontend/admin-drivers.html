@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driver applications - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Driver applications</h1>
+  <div id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    async function refresh() {
+      const drivers = await api('GET', '/admin/driver-applications');
+      list.innerHTML = drivers.map(d => `<div class="card">
+        <h2>${esc(d.driver.name)} (${words(d.status)})</h2>
+        <p>Phone: ${esc(d.driver.phone)}</p>
+        <p>Car: ${d.vehicle ? `${esc(d.vehicle.model)}, ${esc(d.vehicle.plate)}, ${words(d.vehicle.type)}` : 'not sent yet'}</p>
+        <p>Documents: ${d.documents.map(x => `<a href="${esc(x.fileUrl)}" target="_blank" rel="noopener">${words(x.type)}</a>`).join(', ') || 'not sent yet'}</p>
+        ${d.status === 'APPROVED' ? '' : `<button onclick="decide('${d.applicationId}','APPROVE')">Approve</button>`}
+        ${d.status === 'REJECTED' ? '' : `<button class="red" onclick="decide('${d.applicationId}','REJECT')">Reject</button>`}
+        </div>`).join('') || 'No drivers yet.';
+    }
+    const decide = (id, decision) => run(async () => {
+      await api('PUT', `/admin/driver-applications/${id}`, { decision }); say(''); refresh();
+    });
+    run(refresh);
+  </script>
+</main>
+</body>
+</html>
