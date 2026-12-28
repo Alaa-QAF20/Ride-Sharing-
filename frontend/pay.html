@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pay for your trip - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Pay for your trip</h1>
+  <form class="card" id="form">
+    <label>Pay by <select id="method">
+      <option value="CASH">Cash</option>
+      <option value="tok_ok">Card (test card, accepted)</option>
+      <option value="tok_fail">Card (test card, declined)</option>
+    </select></label>
+    <button>Pay</button>
+    <p>Card payments are simulated. Do not use a real card.</p>
+    <p id="message" role="status"></p>
+  </form>
+  <script src="common.js"></script>
+  <script>
+    const tripId = new URLSearchParams(location.search).get('trip');
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        const body = method.value === 'CASH' ? { method: 'CASH' } : { method: 'CARD', cardToken: method.value };
+        const r = await api('POST', `/trips/${tripId}/payments`, body);
+        if (r.status === 'FAILED') return say('The card was declined. Please try another way.', true);
+        location.href = 'history.html';
+      });
+    };
+  </script>
+</main>
+</body>
+</html>
