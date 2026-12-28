@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ride offers - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Ride offers</h1>
+  <div id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    async function refresh() {
+      const offers = await api('GET', '/drivers/me/offers');
+      list.innerHTML = offers.map(o => `<div class="card">
+        <h2>${placeName(o.pickup)} to ${placeName(o.destination)}</h2><p>${money(o.estimatedFare)}</p>
+        <button onclick="respond('${o.offerId}','ACCEPT')">Accept</button>
+        <button class="red" onclick="respond('${o.offerId}','REJECT')">Reject</button></div>`).join('')
+        || '<div class="card">No offers now. New offers appear here by themselves.</div>';
+    }
+    const respond = (id, decision) => run(async () => {
+      await api('POST', `/offers/${id}/respond`, { decision });
+      if (decision === 'ACCEPT') location.href = 'driver-trip.html'; else refresh();
+    });
+    run(async () => { await loadPlaces(); await refresh(); setInterval(() => run(refresh), 3000); });
+  </script>
+</main>
+</body>
+</html>

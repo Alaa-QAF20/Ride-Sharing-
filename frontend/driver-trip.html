@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current trip - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Current trip</h1>
+  <div class="card" id="trip"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    const BUTTON = { DRIVER_ARRIVED: 'I have arrived', IN_PROGRESS: 'Start trip', COMPLETED: 'Complete trip' };
+    async function refresh() {
+      const t = await api('GET', '/drivers/me/trip');
+      trip.innerHTML = t ? `<h2>${placeName(t.pickup)} to ${placeName(t.destination)}</h2>
+        <p>Passenger: ${esc(t.passenger.name)}, ${esc(t.passenger.phone)}</p>
+        <p>Status: ${words(t.status)}. Fare: ${money(t.estimatedFare)}</p>
+        <button onclick="move('${t.tripId}','${t.nextStatus}')">${BUTTON[t.nextStatus]}</button>`
+        : 'You have no current trip.';
+    }
+    const move = (id, status) => run(async () => {
+      await api('PUT', `/trips/${id}/status`, { status });
+      say(status === 'COMPLETED' ? 'Trip completed.' : ''); await refresh();
+    });
+    run(async () => { await loadPlaces(); await refresh(); setInterval(() => run(refresh), 5000); });
+  </script>
+</main>
+</body>
+</html>

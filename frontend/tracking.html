@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your trip - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Your trip</h1>
+  <div class="card">
+    <h2 id="state">Loading...</h2>
+    <div class="steps" id="steps"><span>On the way</span><span>Arrived</span><span>On trip</span></div>
+    <p id="driver"></p>
+    <p id="place"></p>
+    <button id="cancel" class="red" hidden>Cancel ride</button>
+  </div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    const tripId = new URLSearchParams(location.search).get('trip');
+    const TEXT = { ASSIGNED: 'Your driver is on the way', DRIVER_ARRIVED: 'Your driver has arrived',
+      IN_PROGRESS: 'You are on your trip', COMPLETED: 'Trip completed', CANCELLED: 'Trip cancelled' };
+
+    async function refresh() {
+      await run(async () => {
+        const t = await api('GET', `/trips/${tripId}/tracking`);
+        state.textContent = TEXT[t.status];
+        const step = ['ASSIGNED', 'DRIVER_ARRIVED', 'IN_PROGRESS', 'COMPLETED'].indexOf(t.status);
+        [...steps.children].forEach((s, i) => { s.className = i <= step ? 'on' : ''; });
+        driver.textContent = `Driver: ${t.driver.name}, ${t.driver.car} (${t.driver.plate})`;
+        place.innerHTML = `Driver location: ${placeName(t.driverLocation)}`;
+        cancel.hidden = !localStorage.getItem('requestId') || !['ASSIGNED', 'DRIVER_ARRIVED'].includes(t.status);
+        if (['COMPLETED', 'CANCELLED'].includes(t.status)) {
+          localStorage.removeItem('requestId');
+          if (t.status === 'COMPLETED') place.innerHTML = `<a href="pay.html?trip=${encodeURIComponent(tripId)}">Pay for this trip</a>`;
+          return;
+        }
+        setTimeout(refresh, 5000);
+      });
+    }
+    cancel.onclick = () => run(async () => {
+      await api('POST', `/ride-requests/${localStorage.getItem('requestId')}/cancel`);
+      refresh();
+    });
+    run(async () => { await loadPlaces(); refresh(); });
+  </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My trips - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>My trips</h1>
+  <div class="card" id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    run(async () => {
+      const trips = await api('GET', '/trips');
+      list.innerHTML = table(['Date (UTC)', 'Vehicle', 'Status', 'Fare', 'Payment', ''], trips.map(t => {
+        const link = [];
+        if (['ASSIGNED', 'DRIVER_ARRIVED', 'IN_PROGRESS'].includes(t.status)) link.push(`<a href="tracking.html?trip=${t.tripId}">Track</a>`);
+        if (t.status === 'COMPLETED' && t.paymentStatus === 'UNPAID') link.push(`<a href="pay.html?trip=${t.tripId}">Pay</a>`);
+        if (t.paymentStatus === 'PAID') link.push(`<button onclick="receipt('${t.tripId}')">Receipt</button>`);
+        if (t.status === 'COMPLETED' && !t.score) link.push(`<a href="rate.html?trip=${t.tripId}">Rate</a>`);
+        return [t.createdAt, words(t.vehicleType), words(t.status), money(t.finalFare),
+          t.status === 'COMPLETED' ? words(t.paymentStatus) : '-', link.join(' ')];
+      }), 'You have no trips yet.');
+    });
+    const receipt = id => run(async () => {
+      const r = await api('GET', `/trips/${id}/receipt`);
+      say(`Receipt ${r.receiptId.slice(0, 8)}: ${money(r.amount)}, paid by ${words(r.method)}, ${r.issuedAt} UTC`);
+    });
+  </script>
+</main>
+</body>
+</html>
