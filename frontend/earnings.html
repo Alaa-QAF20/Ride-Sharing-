@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earnings - GoRide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Earnings</h1>
+  <div class="card" id="list"></div>
+  <p id="message" role="status"></p>
+  <script src="common.js"></script>
+  <script>
+    run(async () => {
+      const r = await api('GET', '/drivers/me/earnings');
+      list.innerHTML = `<h2>Total: ${money(r.total)}</h2>` + table(['Completed (UTC)', 'Fare', 'Payment'],
+        r.trips.map(t => [t.completedAt, money(t.finalFare), words(t.paymentStatus)]), 'No completed trips yet.');
+    });
+  </script>
+</main>
+</body>
+</html>
