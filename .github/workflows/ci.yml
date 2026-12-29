@@ -10,3 +10,28 @@ jobs:
       - run: npm install
       - run: node -e "require('./backend/app')"
       - run: npm test
+
+  # Runs only if the tests pass. The image is published only from main.
+  docker:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/alaa-qaf20/goride
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+      - name: Run the container and open the site
+        run: |
+          docker run -d --name goride -p 3000:3000 $IMAGE:latest
+          curl --fail --silent --retry 10 --retry-delay 2 --retry-all-errors http://localhost:3000/api/v1/vehicle-types
+          docker logs goride
+      - name: Publish the image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push --all-tags $IMAGE

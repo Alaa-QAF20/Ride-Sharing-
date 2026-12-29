@@ -1,0 +1,15 @@
+name: goride
+services:
+  web:
+    build: .
+    image: goride
+    container_name: goride
+    ports:
+      - "3000:3000"
+    environment:
+      DB_FILE: /data/goride.db
+    volumes:
+      - goride-data:/data
+    restart: unless-stopped
+volumes:
+  goride-data:
